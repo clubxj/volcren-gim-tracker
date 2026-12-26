@@ -62,6 +62,26 @@ contains(other, '{"name":"Other Member",')
 contains(other, '"inventory"')
 lacks(other, "Iron Tester")
 
+for account_type = 0, 3 do
+	log_out()
+	since = #Game.requests
+	Harness.log_in("Main Account")
+	Game.varbits[1777] = account_type
+	run(30000)
+	equal(#Game.requests, since)
+	assert(Harness.shows("Off: this account"), "the panel says why it is off")
+	assert(Harness.shows("Main Account"), "the panel names the account it is off for")
+end
+
+for account_type = 4, 6 do
+	log_out()
+	since = #Game.requests
+	Harness.log_in(`Group Iron {account_type}`)
+	Game.varbits[1777] = account_type
+	contains(run(8000), `"name":"Group Iron {account_type}"`)
+	contains(Game.requests[since + 1].url, "am-i-in-group")
+end
+
 since = #Game.requests
 Harness.log_in("Iron Tester")
 Game.state.player_name = "Zezima"

@@ -127,6 +127,7 @@ function Harness.setup(name: string)
 		current = 302,
 		worlds = { { id = 302, types = 1 }, { id = 502, types = 1 + bit32.lshift(1, 30) } },
 	}
+	Game.varbits[1777] = 4
 	add_quests()
 	Game.enums[982] = entries({ [1] = 556, [2] = 555 })
 	Game.enums[4826] = entries({ [0] = 900 })

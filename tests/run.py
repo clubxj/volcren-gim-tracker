@@ -125,7 +125,7 @@ def wait_and_compare(server, token, wanted, bank):
         if any(fight.get(key) != value for key, value in wanted["interacting"].items()):
             problems.append(f"interacting: sent {wanted['interacting']}, stored {fight}")
         if not problems:
-            print(f"The server stored everything: {', '.join(sorted(wanted.keys() - {'name'}))}.")
+            print(f"The server stored everything it keeps: {', '.join(sorted(wanted.keys() - {'name', 'quiver'}))}.")
             return
     sys.exit("::error::the server stored something else\n" + "\n".join(problems))
 

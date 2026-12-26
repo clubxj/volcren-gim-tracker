@@ -24,6 +24,8 @@ local DIM = 0x9f9f9f
 local PROBLEM = 0xff5040
 
 local character: string? = nil
+local seen_name: string? = nil
+local is_other_account = false
 local online_since_ms: number? = nil
 local often_ms = 0
 local seldom_ms = 0
@@ -99,6 +101,7 @@ local function update()
 			Storage.forget()
 		end
 		online_since_ms, verdict = nil, "unknown"
+		seen_name, is_other_account = nil, false
 		return
 	end
 	local since_ms = online_since_ms or now_ms
@@ -108,6 +111,11 @@ local function update()
 	end
 	local name = real_name()
 	if name == nil or Group.current() == nil then
+		return
+	end
+	seen_name = name
+	is_other_account = not Character.is_group_ironman()
+	if is_other_account then
 		return
 	end
 	follow(name)
@@ -211,11 +219,13 @@ local function draw_status(panel: Panel, group: Group.Group)
 	if group.server ~= Group.PUBLIC_SERVER then
 		panel:value("Server", (string.gsub(group.server, "^%w+://", "")))
 	end
-	panel:value("Character", character or "not logged in")
+	panel:value("Character", seen_name or "not logged in")
 	panel:gap(4)
 	local problem, seconds = Server.problem(), Server.seconds_since_upload()
 	if online_since_ms == nil then
 		panel:label("Waiting for you to log in.", { color = DIM })
+	elseif is_other_account then
+		paragraph(panel, "Off: this account isn't a group ironman.", DIM)
 	elseif verdict == "excluded" then
 		paragraph(panel, "Paused: this kind of world isn't tracked.", DIM)
 	elseif verdict == "unknown" then

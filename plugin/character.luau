@@ -21,11 +21,18 @@ local SEA_PLANE = 0
 local QUIVER_AMMO_VARP = 4142
 local QUIVER_AMOUNT_VARP = 4141
 local NO_RUNE = -1
+local ACCOUNT_TYPE_VARBIT = 1777
+local GROUP_IRONMAN, UNRANKED_GROUP_IRONMAN = 4, 6
 
 local QUEST_STATES: { [Quests.State]: number } = { started = 0, not_started = 1, complete = 2 }
 
 local rune_ids: { [number]: number }? = nil
 local empty_rune_id = NO_RUNE
+
+function Character.is_group_ironman(): boolean
+	local account_type = Host.varbit(ACCOUNT_TYPE_VARBIT)
+	return account_type ~= nil and account_type >= GROUP_IRONMAN and account_type <= UNRANKED_GROUP_IRONMAN
+end
 
 local function skills_by_name(): { [string]: Host.Skill }?
 	local skills = Host.game_state().skills
