@@ -1,0 +1,159 @@
+name: update
+
+# Keeps the plugin current by itself. Every day, and on each push:
+#   check    takes over the newest quest, item, diary and skill ids, then tests the plugin against Volcren's latest
+#            release and a throwaway copy of the tracker server
+#   release  publishes a new version if the plugin changed and everything passed
+#   report   opens an issue when something broke or the original plugin changed, and closes it once that is solved
+# install/update.sh on the user's machine picks the releases up.
+on:
+  schedule:
+    - cron: "23 18 * * *"
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Runs code from other projects (Volcren's loader, the tracker server), so it can only read
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2
+
+      - name: Get Volcren's latest release
+        run: tools/fetch_client.sh
+
+      - name: Take over new ids
+        run: python3 tools/sync.py --changes changes.md
+
+      - name: Check format and types
+        run: tools/lint.sh
+
+      - name: Test against the tracker server
+        run: |
+          address=$(tests/server.sh start | tail -n 1)
+          python3 tests/run.py --server "$address"
+          tests/server.sh stop
+
+      - name: Find Volcren's Rust version
+        id: rust
+        run: |
+          version=$(sed -n 's/^ *RUST_VERSION: *"\(.*\)"/\1/p' .client/.github/workflows/release.yml)
+          rustup toolchain install "${version:-stable}" --profile minimal
+          rustup default "${version:-stable}"
+          echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: loader-${{ steps.rust.outputs.version }}-${{ hashFiles('.client/Cargo.lock') }}
+          restore-keys: loader-${{ steps.rust.outputs.version }}-
+
+      - name: Load it with Volcren's own loader
+        run: tests/loader.sh
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+          CARGO_INCREMENTAL: "0"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: synced
+          path: |
+            plugin/data
+            upstream.json
+            changes.md
+          retention-days: 5
+
+  release:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: synced
+
+      - id: pack
+        run: python3 tools/release.py >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        if: steps.pack.outputs.version
+        env:
+          VERSION: ${{ steps.pack.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugin upstream.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Release $VERSION" -m "$(git diff --cached --stat)"
+            git push
+          fi
+          gh release create "v$VERSION" dist/* --target "$(git rev-parse HEAD)" --title "$VERSION" --generate-notes
+
+  report:
+    needs: [check, release]
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Report a failure
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          : > broken.md
+          if [ "$FAILED" = true ]; then
+            {
+              echo "The update stopped, so the installed version stays as it is. [The run]($RUN)"
+              gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" \
+                --jq '.jobs[] | select(.conclusion == "failure") | "\(.id) \(.name)"' |
+                while read -r id name; do
+                  printf '\nThe end of `%s`:\n\n````\n' "$name"
+                  gh api "repos/$GH_REPO/actions/jobs/$id/logs" | sed 's/^[^ ]* //' | grep -v '^##\[group\]' |
+                    grep -B 30 -m 1 '^##\[error\]' || echo "(no log)"
+                  echo '````'
+                done
+            } > broken.md
+          fi
+          tools/report.sh update-failed "The daily update fails" broken.md
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.check.result == 'success'
+        with:
+          name: synced
+
+      - name: Report changes to the original plugin
+        if: needs.check.result == 'success'
+        run: tools/report.sh original-changed "The original plugin has changed" changes.md

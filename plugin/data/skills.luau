@@ -1,0 +1,29 @@
+--!strict
+local names: { string } = {
+	"Agility",
+	"Attack",
+	"Construction",
+	"Cooking",
+	"Crafting",
+	"Defence",
+	"Farming",
+	"Firemaking",
+	"Fishing",
+	"Fletching",
+	"Herblore",
+	"Hitpoints",
+	"Hunter",
+	"Magic",
+	"Mining",
+	"Prayer",
+	"Ranged",
+	"Runecraft",
+	"Slayer",
+	"Smithing",
+	"Strength",
+	"Thieving",
+	"Woodcutting",
+	"Sailing",
+}
+
+return names
