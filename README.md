@@ -25,7 +25,7 @@ Seasonal, deadman, tournament, beta, arena and speedrunning worlds are left out.
 ## Where it differs from the original
 
 - **Only group ironmen:** on any other type of account it does nothing and never contacts the site, so alts on other clients stay out of it. The original asks the site about every character. A group ironman who isn't in the group you entered is still asked about, about every 10 seconds, but nothing else is sent.
-- **Collection log:** the original gets the whole log from one search. A plugin can't see that, so this one adds each page when you open it, plus the search results you have more than one of. It keeps what it saw and merges it with the site's log before the first upload, because the site replaces the whole log each time.
+- **Collection log:** the original gets the whole log from one search. A plugin can't see that, so this one adds each page when you open it, plus the search results you have more than one of. To get your whole log on the site, open every page that has something you own once and stay on it for a second or two. It keeps what it saw and merges it with the site's log before the first upload, because the site replaces the whole log each time.
 - **Position in an instance** is approximate: the right area, not always the right tile.
 - **What you interact with** is only an NPC whose health the game shows at the top left, found by its name. That display has to be on in the game's settings.
 - **A disguised name:** if VOLCREN's panel replaces your display name, the real one is sent in lower case with spaces, so a real name with `-` or `_` isn't recognised while disguised.
