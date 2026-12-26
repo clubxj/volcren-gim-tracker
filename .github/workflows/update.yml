@@ -5,7 +5,6 @@ name: update
 #            release and a throwaway copy of the tracker server
 #   release  publishes a new version if the plugin changed and everything passed
 #   report   opens an issue when something broke or the original plugin changed, and closes it once that is solved
-# install/update.sh on the user's machine picks the releases up.
 on:
   schedule:
     - cron: "23 18 * * *"
@@ -136,7 +135,7 @@ jobs:
           : > broken.md
           if [ "$FAILED" = true ]; then
             {
-              echo "The update stopped, so the installed version stays as it is. [The run]($RUN)"
+              echo "The update stopped, so nothing new was published. [The run]($RUN)"
               gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" \
                 --jq '.jobs[] | select(.conclusion == "failure") | "\(.id) \(.name)"' |
                 while read -r id name; do

@@ -180,7 +180,7 @@ def tracker_changes(ported, newest):
     return (
         f"The original plugin changed since it was ported: "
         f"https://github.com/{TRACKER}/compare/{ported}...{newest}\n\n````\n{subjects}\n````\n\n"
-        "The installed plugin keeps working without this. New ids for diaries and skills are already taken over; "
+        "The released plugin keeps working without this. New ids for diaries and skills are already taken over; "
         "anything else has to be ported by hand. Then set `tracker.ported` in `upstream.json` to "
         f"`{newest}`, which closes this issue.\n\n````diff\n{diff}````\n"
     )

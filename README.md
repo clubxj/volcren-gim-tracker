@@ -5,17 +5,22 @@ A Volcren plugin that does what RuneLite's [Group Ironmen Tracker](https://githu
 ## Install
 
 1. Use a Volcren release from 2026.12.25 or newer, and add `groupiron.men` to the HTTP whitelist in the loader's settings.
-2. Run `install/timer.sh`. It installs the newest release and updates it once a day. `install/update.sh` does it once.
-3. Press **Reload plugins** in the VOLCREN panel in the game, open the tracker's panel and agree to its question.
-4. Type your group's name and token, then **Save**. The token isn't shown again.
+2. Download `group_ironmen_tracker.zip` from the [latest release](https://github.com/clubxj/volcren-gim-tracker/releases/latest) and unzip it.
+3. On the client's page in the loader, click **Open plugins folder** and drop the `group_ironmen_tracker` folder in there.
+4. In the game, open the VOLCREN panel and press **Reload plugins**.
+5. Open the tracker's panel, agree to its question, type your group's name and token, then **Save**. The token isn't shown again.
 
-The loader has to be open, because it makes the web requests. The group is kept unencrypted in `plugin-data/group_ironmen_tracker/group.json` beside the plugins folder. To avoid typing the token, write that file yourself: `{ "name": "...", "token": "...", "server": "" }`.
+The loader has to stay open, because it makes the web requests.
 
-`install/update.sh --rollback` goes back one version. `install/timer.sh --remove` stops the updates.
+## Update
+
+Volcren doesn't update plugins you add yourself. Download the newest release, replace the `group_ironmen_tracker` folder with the new one and press **Reload plugins**. Your group and collection log are kept: they are saved outside the plugin's folder, unencrypted, in `plugin-data/group_ironmen_tracker/` beside the plugins folder.
 
 ## What it sends
 
-At most once a second, and only what changed: inventory, equipment, bank, seed vault, rune pouch, quiver, potion storage, group storage, deposit box deposits, skills, hitpoints, prayer, run energy, world, position, quests, achievement diaries, collection log and the NPC you fight. Seasonal, deadman, tournament, beta, arena and speedrunning worlds are left out.
+At most once a second, and only what changed: inventory, equipment, bank, seed vault, rune pouch, quiver, potion storage, group storage, deposit box deposits, skills, hitpoints, prayer, run energy, world, position, quests, achievement diaries, collection log and the NPC you fight. Run energy goes out in hundredths of a percent (0 to 10000) with a maximum of 100 beside it. That looks wrong but is what the original sends and the site expects: it ignores the maximum and divides by 10000.
+
+Seasonal, deadman, tournament, beta, arena and speedrunning worlds are left out.
 
 ## Where it differs from the original
 
@@ -35,7 +40,7 @@ At most once a second, and only what changed: inventory, equipment, bank, seed v
 | The tracker site | quest names; if its quests and RuneLite's differ, the old list stays |
 | Volcren's latest release | the SDK and loader the plugin is tested with |
 
-If everything passes and the plugin changed, it publishes a new version. If something breaks, or the original plugin's code changes, it opens an issue and the installed version stays. Changes to the original's behaviour are ported by hand; `tracker.ported` in `upstream.json` is the commit it was last compared with.
+If everything passes and the plugin changed, it publishes a new version. If something breaks, or the original plugin's code changes, it opens an issue and publishes nothing. Changes to the original's behaviour are ported by hand; `tracker.ported` in `upstream.json` is the commit it was last compared with.
 
 ## Work on it
 

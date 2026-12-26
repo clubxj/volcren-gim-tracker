@@ -4,7 +4,6 @@
 Prints version=<version> when there is something to release, for GITHUB_OUTPUT, and nothing otherwise.
 """
 
-import hashlib
 import json
 import re
 import subprocess
@@ -53,8 +52,6 @@ def pack():
             entry = zipfile.ZipInfo(f"{NAME}/{path.relative_to(PLUGIN).as_posix()}", MIDNIGHT)
             entry.compress_type = zipfile.ZIP_DEFLATED
             packed.writestr(entry, path.read_bytes())
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    (DIST / f"{NAME}.zip.sha256").write_text(f"{digest}  {archive.name}\n")
 
 
 def main():
