@@ -1,6 +1,6 @@
 {
 	"name": "Group Ironmen Tracker",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"order": 5,
 	"consent": "This plugin sends your character's items, stats, quests, position and activity to groupiron.men, or to the server you enter, where everyone with your group's token can see them. That site also learns your IP address, and VOLCREN doesn't control or verify it.\n\nDo you want to use it?"
 }
